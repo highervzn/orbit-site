@@ -31,22 +31,22 @@
 }
 
 :root {
-  --page-bg: #F5F5F7;
-  --page-ink: #111111;
-  --page-muted: rgba(17, 17, 17, 0.62);
-  --page-faint: rgba(17, 17, 17, 0.36);
+  --page-bg: #F0F0F2;
+  --page-ink: #1C1C1E;
+  --page-muted: rgba(28, 28, 30, 0.62);
+  --page-faint: rgba(28, 28, 30, 0.36);
 
   --pill-bg: rgba(255, 255, 255, 0.72);
-  --pill-border: rgba(17, 17, 17, 0.08);
-  --pill-hover: rgba(17, 17, 17, 0.06);
-  --pill-active-bg: #111111;
-  --pill-active-ink: #F5F5F7;
+  --pill-border: rgba(28, 28, 30, 0.08);
+  --pill-hover: rgba(28, 28, 30, 0.06);
+  --pill-active-bg: #1C1C1E;
+  --pill-active-ink: #F0F0F2;
 
-  --cta-bg: #111111;
-  --cta-ink: #F5F5F7;
+  --cta-bg: #1C1C1E;
+  --cta-ink: #F0F0F2;
 
-  --app-bg: #F5F5F7;
-  --app-ink: #000000;
+  --app-bg: #F0F0F2;
+  --app-ink: #1C1C1E;
   --app-shadow: 0 1px 0.5px rgba(255, 255, 255, 0.9);
   --amber: #F9A826;
 
@@ -518,12 +518,9 @@ body {
   width: 390px;
   height: 390px;
   display: block;
-  cursor: grab;
-  touch-action: none;
-}
-
-#solar-dial-canvas:active {
-  cursor: grabbing;
+  cursor: default;
+  touch-action: pan-y;
+  pointer-events: none;
 }
 
 .dial-center-readout {

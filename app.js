@@ -231,8 +231,8 @@
 
   // Exact match to weather_page.dart getAmbientColorForHour
   function getAmbientRgbForHour(hourToCheck, sunriseHour, sunsetHour, useGradient) {
-    const nightColor = [0, 0, 0];
-    const dayColor = [245, 245, 247];
+    const nightColor = [28, 28, 30];
+    const dayColor = [240, 240, 242];
     const h = ((hourToCheck % 24) + 24) % 24;
 
     if (!useGradient) {
@@ -1418,7 +1418,7 @@
 
     // Draw background fill & recessed outline with the circular bite already taken out
     traceFinalMoonPath();
-    ctx.fillStyle = isDark ? "#000000" : "#101012";
+    ctx.fillStyle = isDark ? "#111113" : "#2C2C2E";
     ctx.fill();
     ctx.strokeStyle = isDark ? "rgba(255,255,255,0.137)" : "rgba(0,0,0,0.078)";
     ctx.lineWidth = 1;
@@ -1729,26 +1729,26 @@
     const lum = relativeLuminance(rgb);
     const isDark = lum <= 0.45;
     const bgHex = rgbStr(rgb);
-    const appHex = isDark ? "#000000" : "#F5F5F7";
-    const textHex = isDark ? "#F5F5F7" : "#111111";
+    const appHex = isDark ? "#1C1C1E" : "#F0F0F2";
+    const textHex = isDark ? "#F0F0F2" : "#1C1C1E";
 
     const root = document.documentElement.style;
     root.setProperty("--page-bg", bgHex);
     root.setProperty("--page-ink", textHex);
-    root.setProperty("--page-muted", isDark ? "rgba(245, 245, 247, 0.72)" : "rgba(17, 17, 17, 0.64)");
-    root.setProperty("--page-faint", isDark ? "rgba(245, 245, 247, 0.44)" : "rgba(17, 17, 17, 0.38)");
+    root.setProperty("--page-muted", isDark ? "rgba(240, 240, 242, 0.72)" : "rgba(28, 28, 30, 0.64)");
+    root.setProperty("--page-faint", isDark ? "rgba(240, 240, 242, 0.44)" : "rgba(28, 28, 30, 0.38)");
 
-    root.setProperty("--pill-bg", isDark ? "rgba(24, 24, 26, 0.72)" : "rgba(255, 255, 255, 0.72)");
-    root.setProperty("--pill-border", isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(17, 17, 17, 0.08)");
-    root.setProperty("--pill-hover", isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(17, 17, 17, 0.06)");
-    root.setProperty("--pill-active-bg", isDark ? "#F5F5F7" : "#111111");
-    root.setProperty("--pill-active-ink", isDark ? "#111111" : "#F5F5F7");
+    root.setProperty("--pill-bg", isDark ? "rgba(38, 38, 40, 0.72)" : "rgba(255, 255, 255, 0.72)");
+    root.setProperty("--pill-border", isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(28, 28, 30, 0.08)");
+    root.setProperty("--pill-hover", isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(28, 28, 30, 0.06)");
+    root.setProperty("--pill-active-bg", isDark ? "#F0F0F2" : "#1C1C1E");
+    root.setProperty("--pill-active-ink", isDark ? "#1C1C1E" : "#F0F0F2");
 
-    root.setProperty("--cta-bg", isDark ? "#F5F5F7" : "#111111");
-    root.setProperty("--cta-ink", isDark ? "#111111" : "#F5F5F7");
+    root.setProperty("--cta-bg", isDark ? "#F0F0F2" : "#1C1C1E");
+    root.setProperty("--cta-ink", isDark ? "#1C1C1E" : "#F0F0F2");
 
     root.setProperty("--app-bg", bgHex);
-    root.setProperty("--app-ink", isDark ? "#FFFFFF" : "#000000");
+    root.setProperty("--app-ink", isDark ? "#FFFFFF" : "#1C1C1E");
     root.setProperty(
       "--phone-drop-shadow",
       isDark
@@ -1759,9 +1759,9 @@
     dom.orbitApp.classList.toggle("is-dark", isDark);
     renderNoiseOverlay(isDark);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", isDark ? "#000000" : appHex);
+    if (metaTheme) metaTheme.setAttribute("content", isDark ? "#1C1C1E" : appHex);
 
-    return { isDark, appInk: isDark ? "#FFFFFF" : "#000000" };
+    return { isDark, appInk: isDark ? "#FFFFFF" : "#1C1C1E" };
   }
 
   function getBeatContentRect(beat) {
@@ -2048,43 +2048,7 @@
       { passive: true }
     );
 
-    const getCanvasAngle = (canvas, clientX, clientY) => {
-      const r = canvas.getBoundingClientRect();
-      return Math.atan2(clientY - (r.top + r.height / 2), clientX - (r.left + r.width / 2));
-    };
-
-    dom.solarCanvas.addEventListener("pointerdown", (e) => {
-      if (state.activePage !== 0) return;
-      state.cityTrans = null;
-      state.isDraggingDial = true;
-      dom.solarCanvas.setPointerCapture(e.pointerId);
-      state.dragLastAngle = getCanvasAngle(dom.solarCanvas, e.clientX, e.clientY);
-    });
-
-    dom.solarCanvas.addEventListener("pointermove", (e) => {
-      if (!state.isDraggingDial) return;
-      const curAngle = getCanvasAngle(dom.solarCanvas, e.clientX, e.clientY);
-      let dAngle = curAngle - state.dragLastAngle;
-      if (dAngle > Math.PI) dAngle -= Math.PI * 2;
-      if (dAngle < -Math.PI) dAngle += Math.PI * 2;
-      state.dragLastAngle = curAngle;
-
-      const dHours = (dAngle / (Math.PI * 2)) * 24;
-      state.targetHoursOffset = clamp(state.targetHoursOffset + dHours, 0, 23);
-      state.displayHoursOffset = state.targetHoursOffset;
-      if (state.prefersReducedMotion) {
-        requestRender();
-      } else {
-        scrollToProgress(state.targetHoursOffset / 23);
-        updateManifestoBeatFocus();
-      }
-    });
-
-    const endSolarDrag = () => {
-      state.isDraggingDial = false;
-    };
-    dom.solarCanvas.addEventListener("pointerup", endSolarDrag);
-    dom.solarCanvas.addEventListener("pointercancel", endSolarDrag);
+    // Solar dial is scroll-driven only (lens dragging disabled)
 
     const getDomeMetrics = () => {
       const r = dom.domeCanvas.getBoundingClientRect();
@@ -2440,7 +2404,7 @@
     // Circadian background color (locked steady when Page 2 Moon Dome is open)
     let pageRgb;
     if (state.activePage === 1) {
-      pageRgb = state.lockedWeeklyDark ? [0, 0, 0] : [245, 245, 247];
+      pageRgb = state.lockedWeeklyDark ? [28, 28, 30] : [240, 240, 242];
     } else {
       pageRgb = getAmbientRgbForHour(
         activeContinuousHour,
