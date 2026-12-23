@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit: Analog Weather</title>
+  <meta name="description" content="An analog weather instrument built around cycles. Read temperature, daylight, moon phase, wind, and rain around a single 24-hour solar dial.">
+  <meta name="theme-color" content="#F5F5F7">
+  <link rel="icon" href="assets/favicon.svg?v=6" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=DM+Sans:wght@700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <a class="brand-mark" href="#top" aria-label="Orbit home">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 7 7" width="24" height="24" shape-rendering="crispEdges">
+          <rect x="2" y="0" width="3" height="1" fill="currentColor"/>
+          <rect x="1" y="1" width="1" height="3" fill="currentColor"/>
+          <rect x="5" y="2" width="1" height="3" fill="currentColor"/>
+          <rect x="2" y="6" width="3" height="1" fill="currentColor"/>
+          <rect x="5" y="1" width="1" height="1" fill="#9B968E"/>
+          <rect x="4" y="2" width="1" height="1" fill="#9B968E"/>
+          <rect x="3" y="3" width="1" height="1" fill="#9B968E"/>
+          <rect x="2" y="4" width="1" height="1" fill="#9B968E"/>
+          <rect x="1" y="5" width="1" height="1" fill="#9B968E"/>
+          <rect x="0" y="6" width="1" height="1" fill="#9B968E"/>
+          <rect x="6" y="0" width="1" height="1" fill="#F9A826"/>
+        </svg>
+      </span>
+      <span class="brand-name">ORBIT</span>
+    </a>
+
+    <div class="header-tagline-wrap">
+      <span class="brand-tagline" id="brand-tagline" aria-label="an analog weather instrument"></span>
+    </div>
+
+    <div class="header-cta-wrap">
+      <a class="cta-pill" href="https://apps.apple.com/app/id6822831378" target="_blank" rel="noopener noreferrer">Get Orbit</a>
+    </div>
+  </header>
+
+  <main class="editorial-stage" id="top">
+    <section class="phone-column" aria-label="Orbit live iPhone instrument preview">
+      <nav class="city-pill-wrap" aria-label="Preset weather locations">
+        <div class="city-pill" role="group" aria-label="Preset weather locations">
+          <button class="city-btn is-active" type="button" data-city="ny">New York</button>
+          <button class="city-btn" type="button" data-city="caracas">Caracas</button>
+          <button class="city-btn" type="button" data-city="paris">Paris</button>
+          <button class="city-btn" type="button" data-city="capetown">Cape Town</button>
+          <button class="city-btn" type="button" data-city="tokyo">Tokyo</button>
+          <button class="city-btn" type="button" data-city="sydney">Sydney</button>
+        </div>
+      </nav>
+      <div class="iphone-shell" id="iphone-shell">
+        <div class="iphone-screen" id="iphone-screen">
+          <div class="orbit-app" id="orbit-app">
+            <canvas class="orbit-noise-canvas" id="orbit-noise-canvas" aria-hidden="true"></canvas>
+            <!-- Custom Status Bar (exact Orbit alignment around Dynamic Island) -->
+            <div class="orbit-status-bar">
+              <div class="orbit-status-time" id="orbit-status-time">10:30</div>
+              <div class="orbit-status-right">
+                <div class="orbit-signal-rings" aria-hidden="true">
+                  <span class="ring-outer"></span>
+                  <span class="ring-mid"></span>
+                  <span class="ring-core"></span>
+                </div>
+                <span class="orbit-battery">100%</span>
+              </div>
+            </div>
+
+            <!-- Passive top-right more dots (matches Orbit unlocked HUD visually) -->
+            <div class="orbit-more-icon" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+
+            <!-- Page 1: 24-Hour Solar Dial -->
+            <div class="orbit-view orbit-view-daily is-active" id="orbit-page-daily">
+              <div class="orbit-daily-top">
+                <div class="orbit-header-block">
+                  <div class="orbit-location-row">
+                    <span class="orbit-city-label" id="daily-city-label">NEW YORK</span>
+                  </div>
+                  <div class="orbit-time-row" id="daily-time-row">
+                    <span class="orbit-time-main"><span id="daily-clock-str">10 AM</span><span class="orbit-sep"> • </span></span><span class="orbit-offset-str is-now" id="daily-offset-str">NOW</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="orbit-daily-center">
+                <div class="dial-stage" id="dial-stage">
+                  <canvas id="solar-dial-canvas" width="780" height="780"></canvas>
+                  <button class="dial-center-readout" id="dial-center-tap" type="button" aria-label="Switch to 5-day moon phase view">
+                    <span class="temp-row">
+                      <span class="temp-num" id="orbit-temp-num">59</span><span class="temp-deg" id="orbit-temp-deg">°</span>
+                    </span>
+                    <span class="feels-row" id="orbit-feels">feels 56°</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="orbit-daily-bottom">
+                <div class="ascii-telemetry" id="ascii-telemetry">
+                  <div class="ascii-row">
+                    <span class="ascii-label">wind   </span>
+                    <span class="ascii-track"><span class="ascii-dashes">----------</span><span class="ascii-knob" id="knob-wind">●</span></span>
+                    <span class="ascii-val" id="val-wind"> 04</span>
+                    <span class="ascii-unit" id="unit-wind">mph</span>
+                  </div>
+                  <div class="ascii-row">
+                    <span class="ascii-label">rain   </span>
+                    <span class="ascii-track"><span class="ascii-dashes">----------</span><span class="ascii-knob" id="knob-rain">●</span></span>
+                    <span class="ascii-val" id="val-rain"> 00</span>
+                    <span class="ascii-unit" id="unit-rain">%  </span>
+                  </div>
+                  <div class="ascii-row">
+                    <span class="ascii-label">uv     </span>
+                    <span class="ascii-track"><span class="ascii-dashes">----------</span><span class="ascii-knob" id="knob-uv">●</span></span>
+                    <span class="ascii-val" id="val-uv"> 02</span>
+                    <span class="ascii-unit" id="unit-uv">idx</span>
+                  </div>
+                  <div class="ascii-row">
+                    <span class="ascii-label">hum    </span>
+                    <span class="ascii-track"><span class="ascii-dashes">----------</span><span class="ascii-knob" id="knob-hum">●</span></span>
+                    <span class="ascii-val" id="val-hum"> 43</span>
+                    <span class="ascii-unit" id="unit-hum">%  </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Page 2: 5-Day Telemetry Wave + Moon Phase Dome + Ticker Tape -->
+            <div class="orbit-view orbit-view-weekly" id="orbit-page-weekly">
+              <div class="orbit-weekly-top">
+                <div class="orbit-header-block">
+                  <div class="orbit-location-row">
+                    <span class="orbit-city-label" id="weekly-city-label">NEW YORK</span>
+                  </div>
+                  <div class="orbit-time-row">
+                    <span class="orbit-time-main"><span id="weekly-day-str">TODAY</span><span class="orbit-sep"> • </span></span><span class="orbit-offset-str is-now" id="weekly-offset-str">NOW</span>
+                  </div>
+                </div>
+                <div class="wave-wrap">
+                  <canvas id="wave-canvas" width="780" height="360"></canvas>
+                </div>
+              </div>
+
+              <div class="orbit-weekly-center">
+                <div class="dome-stage" id="dome-stage">
+                  <canvas id="dome-canvas" width="780" height="720"></canvas>
+                  <button class="dome-cutout-icon" id="dome-center-tap" type="button" aria-label="Switch back to 24-hour solar dial">
+                    <span class="dome-weather-glyph" id="dome-weather-glyph"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="orbit-weekly-bottom">
+                <div class="ticker-wrap" id="ticker-wrap">
+                  <div class="ticker-track" id="ticker-track"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Page Dots -->
+            <button class="orbit-page-dots" id="page-dots-btn" type="button" aria-label="Toggle between Solar Dial and 5-Day Moon Phase">
+              <span class="page-dot is-active" id="dot-daily"></span>
+              <span class="page-dot" id="dot-weekly"></span>
+            </button>
+          </div>
+        </div>
+        <img class="iphone-bezel" src="assets/iphone-frame.png" alt="Orbit running on iPhone" draggable="false">
+      </div>
+    </section>
+
+    <article class="manifesto-column" id="manifesto-column">
+      <section class="manifesto-beat" data-beat="0">
+        <h1 class="beat-title">Read the sky, not just a list of numbers.</h1>
+        <p class="beat-body">
+          Everything in nature moves in cycles: the arc of the sun, the waxing of the moon, the light and warmth building and fading each day. Software flattened all of that into vertical spreadsheets, radar clutter, and alerts. Orbit returns the forecast to a single circular instrument built to connect you with the rhythm of the sky.
+        </p>
+      </section>
+
+      <section class="manifesto-beat" data-beat="1">
+        <h2 class="beat-title">Designed like a physical timepiece.</h2>
+        <p class="beat-body">
+          Inspired by mechanical watchmaking and vintage industrial gauges, Orbit places the next twenty-four hours around one continuous dial. Sunrise, sunset, daily temperature peaks, and approaching rain sit in spatial proportion to one another, ready to read at a glance.
+        </p>
+      </section>
+
+      <section class="manifesto-beat" data-beat="2">
+        <h2 class="beat-title">One turn unfolds the day.</h2>
+        <p class="beat-body">
+          As the glass lens sweeps forward across the hours, daylight shifts through twilight into lunar dark across both the instrument and the room. Wind, rain, UV, and humidity respond together, and Home and Lock Screen widgets keep daylight, golden hour, and the moon at a glance without opening anything.
+        </p>
+      </section>
+
+      <section class="manifesto-beat manifesto-beat-final" data-beat="3">
+        <div class="beat-final-main">
+          <h2 class="beat-title">Nothing else in the way.</h2>
+          <p class="beat-body">
+            Designed with love in New York. No feeds, no accounts, no ads. Nothing else in the way.
+          </p>
+
+          <div class="beat-cta-row">
+            <a class="hero-download-btn" href="https://apps.apple.com/app/id6822831378" target="_blank" rel="noopener noreferrer">
+              Download on the App Store
+            </a>
+          </div>
+        </div>
+
+        <footer class="site-footer">
+          <div class="footer-links">
+            <a href="https://orbit-weather.notion.site/Orbit-Support-3faf2bd39f7980d9b553e14a579106e8" target="_blank" rel="noopener noreferrer">Support</a>
+            <a href="https://orbit-weather.notion.site/Privacy-Policy-3e9f2bd39f79800c99f1cdfffb2cb44c" target="_blank" rel="noopener noreferrer">Privacy</a>
+            <a href="https://orbit-weather.notion.site/Terms-of-Service-3e9f2bd39f7980d0a6b7f38011716aef" target="_blank" rel="noopener noreferrer">Terms</a>
+          </div>
+          <div class="footer-credit">&#63743; Weather · Inner Vision, New York</div>
+        </footer>
+      </section>
+    </article>
+  </main>
+
+  <script src="app.js?v=11" defer></script>
+</body>
+</html>

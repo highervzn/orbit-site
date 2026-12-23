@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="66 32 380 380">
+    <defs>
+        <clipPath id="a">
+            <path d="M512,306H304l-35.86-31.38a18.44,18.44,0,0,0-24.28,0L208,306H0V0H512Z" fill="none"/>
+        </clipPath>
+    </defs>
+    <g clip-path="url(#a)">
+        <g transform="translate(68.5 104.5)">
+            <!-- sun-core filled -->
+            <circle cx="187.5" cy="187.5" r="84" fill="currentColor" stroke="currentColor" stroke-miterlimit="10" stroke-width="12"/>
+            <!-- sun-rays -->
+            <path d="M187.5,57.16V7.5m0,360V317.84M279.67,95.33l35.11-35.11M60.22,314.78l35.11-35.11m0-184.34L60.22,60.22M314.78,314.78l-35.11-35.11M57.16,187.5H7.5m360,0H317.84" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="18"/>
+        </g>
+    </g>
+    <polyline points="128 332 216 332 256 296 296 332 384 332" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="20"/>
+</svg>
