@@ -160,6 +160,10 @@
     cityLabelTimer: null,
     isProgrammaticScroll: false,
     rainRevealProgress: 1,
+    lastDialDayIdx: -1,
+    dayRainPrevSlice: null,
+    dayRainPrevNextHour: null,
+    dayRainStartTime: null,
     prefersReducedMotion: false,
     staticRenderPending: false,
     rafId: null,
@@ -183,6 +187,12 @@
 
   function easeInOutCubic(t) {
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function easeOutBack(t) {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
   }
 
   function easeOutCubic(t) {
@@ -773,30 +783,58 @@
     const shadowColor = isDark ? "rgba(0,0,0,0.8)" : "rgba(255,255,255,0.9)";
     const shadowDy = isDark ? -1 : 1;
 
-    // 1. Precipitation Ticks (Fine Comb using exact OrbitRainSignal.evaluate)
-    const drawRainCombLayer = (sliceWeather, nextDayFirstHour, layerAlpha) => {
-      if (!sliceWeather || !sliceWeather.length || layerAlpha <= 0.01) return;
+    // 1. Precipitation Ticks (Fine Comb using exact OrbitRainSignal.evaluate + Flutter 650ms radar sweep)
+    const drawRainCombLayer = (
+      sliceWeather,
+      nextDayFirstHour,
+      layerAlpha,
+      oldSliceWeather = null,
+      oldNextDayFirstHour = null
+    ) => {
+      const hasNew = sliceWeather && sliceWeather.length > 0;
+      const hasOld = oldSliceWeather && oldSliceWeather.length > 0;
+      if ((!hasNew && !hasOld) || layerAlpha <= 0.01) return;
+
       const tickRadius = radius + 8.1 + 16.0;
       const totalTicks = 144;
       const tickStep = (Math.PI * 2) / totalTicks;
 
       const hourlyChances = new Array(24).fill(0);
       const hourlyAmounts = new Array(24).fill(0);
-      for (const hr of sliceWeather) {
-        if (hr.hourOfDay >= 0 && hr.hourOfDay < 24) {
-          hourlyChances[hr.hourOfDay] = hr.precipChance;
-          hourlyAmounts[hr.hourOfDay] = hr.precipMm;
+      if (hasNew) {
+        for (const hr of sliceWeather) {
+          if (hr.hourOfDay >= 0 && hr.hourOfDay < 24) {
+            hourlyChances[hr.hourOfDay] = hr.precipChance;
+            hourlyAmounts[hr.hourOfDay] = hr.precipMm;
+          }
+        }
+      }
+
+      let oldHourlyChances = null;
+      let oldHourlyAmounts = null;
+      if (hasOld) {
+        oldHourlyChances = new Array(24).fill(0);
+        oldHourlyAmounts = new Array(24).fill(0);
+        for (const hr of oldSliceWeather) {
+          if (hr.hourOfDay >= 0 && hr.hourOfDay < 24) {
+            oldHourlyChances[hr.hourOfDay] = hr.precipChance;
+            oldHourlyAmounts[hr.hourOfDay] = hr.precipMm;
+          }
         }
       }
 
       for (let i = 0; i < totalTicks; i++) {
         const normalizedPos = i / totalTicks;
-        if (normalizedPos > rainRevealProgress) continue;
+        const isBehindRadar = normalizedPos <= rainRevealProgress;
+        if (!isBehindRadar && !oldHourlyChances) continue;
+
+        const targetChances = isBehindRadar ? hourlyChances : oldHourlyChances;
+        const targetAmounts = isBehindRadar ? hourlyAmounts : oldHourlyAmounts;
 
         let revealScale = 1;
-        if (rainRevealProgress < 1) {
+        if (rainRevealProgress < 1 && isBehindRadar) {
           const t = clamp((rainRevealProgress - normalizedPos) * 30, 0, 1);
-          revealScale = 1 - Math.pow(1 - t, 3);
+          revealScale = easeOutBack(t);
         }
 
         const timeInHours = (i / totalTicks) * 24;
@@ -804,16 +842,19 @@
         const frac = timeInHours - Math.floor(timeInHours);
         const smoothFrac = (1 - Math.cos(frac * Math.PI)) / 2;
 
-        const c0 = hourlyChances[h0];
-        const a0 = hourlyAmounts[h0];
+        const c0 = targetChances[h0];
+        const a0 = targetAmounts[h0];
         let c1;
         let a1;
         if (h0 < 23) {
-          c1 = hourlyChances[h0 + 1];
-          a1 = hourlyAmounts[h0 + 1];
-        } else if (nextDayFirstHour) {
+          c1 = targetChances[h0 + 1];
+          a1 = targetAmounts[h0 + 1];
+        } else if (isBehindRadar && nextDayFirstHour) {
           c1 = nextDayFirstHour.precipChance;
           a1 = nextDayFirstHour.precipMm;
+        } else if (!isBehindRadar && oldNextDayFirstHour) {
+          c1 = oldNextDayFirstHour.precipChance;
+          a1 = oldNextDayFirstHour.precipMm;
         } else {
           c1 = c0;
           a1 = a0;
@@ -853,7 +894,13 @@
       drawRainCombLayer(prevWeather.hourly.slice(0, 24), prevWeather.hourly[24] || null, prevBlend);
       drawRainCombLayer(dayWeather, nextDayFirstHour, 1 - prevBlend);
     } else {
-      drawRainCombLayer(dayWeather, nextDayFirstHour, 1);
+      drawRainCombLayer(
+        dayWeather,
+        nextDayFirstHour,
+        1,
+        opts.dayRainPrevSlice || null,
+        opts.dayRainPrevNextHour || null
+      );
     }
 
     // 2. 48 Braun Ticks & 3-Hour Numerals
@@ -2311,6 +2358,11 @@
       if (rawT >= 1) {
         state.cityTrans = null;
         state.prevWeather = null;
+        state.lastDialDayIdx = -1;
+        state.dayRainPrevSlice = null;
+        state.dayRainPrevNextHour = null;
+        state.dayRainStartTime = null;
+        state.rainRevealProgress = 1;
         state.displayHoursOffset = ct.preservedHoursOffset;
         state.targetHoursOffset = ct.preservedHoursOffset;
       }
@@ -2333,6 +2385,32 @@
       displayClockHourFloat = activeContinuousHour;
 
       const dIdx = clamp(Math.floor(activeContinuousHour / 24), 0, weather.daily.length - 1);
+      if (state.lastDialDayIdx !== -1 && state.lastDialDayIdx !== dIdx) {
+        if (state.prefersReducedMotion) {
+          state.dayRainPrevSlice = null;
+          state.dayRainPrevNextHour = null;
+          state.dayRainStartTime = null;
+          state.rainRevealProgress = 1;
+        } else {
+          const oldStart = state.lastDialDayIdx * 24;
+          state.dayRainPrevSlice = weather.hourly.slice(oldStart, oldStart + 24);
+          state.dayRainPrevNextHour = weather.hourly[oldStart + 24] || null;
+          state.dayRainStartTime = now;
+          state.rainRevealProgress = 0;
+        }
+      }
+      state.lastDialDayIdx = dIdx;
+
+      if (state.dayRainStartTime !== null) {
+        const rainProg = clamp((now - state.dayRainStartTime) / 650, 0, 1);
+        state.rainRevealProgress = rainProg;
+        if (rainProg >= 1) {
+          state.dayRainStartTime = null;
+          state.dayRainPrevSlice = null;
+          state.dayRainPrevNextHour = null;
+        }
+      }
+
       const dayInfo = weather.daily[dIdx] || weather.daily[0];
       visSunriseHour = dayInfo.sunriseHour;
       visSunsetHour = dayInfo.sunsetHour;
@@ -2451,6 +2529,8 @@
         is24Hour: state.is24Hour,
         isCelsius: state.isCelsius,
         rainRevealProgress: state.rainRevealProgress,
+        dayRainPrevSlice: state.dayRainPrevSlice,
+        dayRainPrevNextHour: state.dayRainPrevNextHour,
         smoothAngles: state.smoothAngles
       });
     }
