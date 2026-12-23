@@ -2595,6 +2595,13 @@
   }
 
   async function init() {
+    if ("scrollRestoration" in history) {
+      history.scrollRestoration = "manual";
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+    state.targetHoursOffset = 0;
+    state.displayHoursOffset = 0;
+
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     state.prefersReducedMotion = reducedMotionQuery.matches;
     const onReducedMotionChange = (e) => {
