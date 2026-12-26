@@ -231,7 +231,7 @@
 
   // Exact match to weather_page.dart getAmbientColorForHour
   function getAmbientRgbForHour(hourToCheck, sunriseHour, sunsetHour, useGradient) {
-    const nightColor = [28, 28, 30];
+    const nightColor = [14, 14, 16];
     const dayColor = [240, 240, 242];
     const h = ((hourToCheck % 24) + 24) % 24;
 
@@ -1418,7 +1418,7 @@
 
     // Draw background fill & recessed outline with the circular bite already taken out
     traceFinalMoonPath();
-    ctx.fillStyle = isDark ? "#111113" : "#2C2C2E";
+    ctx.fillStyle = isDark ? "#050507" : "#2C2C2E";
     ctx.fill();
     ctx.strokeStyle = isDark ? "rgba(255,255,255,0.137)" : "rgba(0,0,0,0.078)";
     ctx.lineWidth = 1;
@@ -1729,7 +1729,7 @@
     const lum = relativeLuminance(rgb);
     const isDark = lum <= 0.45;
     const bgHex = rgbStr(rgb);
-    const appHex = isDark ? "#1C1C1E" : "#F0F0F2";
+    const appHex = isDark ? "#0E0E10" : "#F0F0F2";
     const textHex = isDark ? "#F0F0F2" : "#1C1C1E";
 
     const root = document.documentElement.style;
@@ -1756,10 +1756,11 @@
         : "drop-shadow(0 22px 44px rgba(0, 0, 0, 0.16)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.08))"
     );
 
+    document.documentElement.classList.toggle("is-dark-page", isDark);
     dom.orbitApp.classList.toggle("is-dark", isDark);
     renderNoiseOverlay(isDark);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", isDark ? "#1C1C1E" : appHex);
+    if (metaTheme) metaTheme.setAttribute("content", isDark ? "#0E0E10" : appHex);
 
     return { isDark, appInk: isDark ? "#FFFFFF" : "#1C1C1E" };
   }
@@ -2404,7 +2405,7 @@
     // Circadian background color (locked steady when Page 2 Moon Dome is open)
     let pageRgb;
     if (state.activePage === 1) {
-      pageRgb = state.lockedWeeklyDark ? [28, 28, 30] : [240, 240, 242];
+      pageRgb = state.lockedWeeklyDark ? [14, 14, 16] : [240, 240, 242];
     } else {
       pageRgb = getAmbientRgbForHour(
         activeContinuousHour,

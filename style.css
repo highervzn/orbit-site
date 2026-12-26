@@ -119,10 +119,42 @@ body {
 }
 
 .brand-icon {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+}
+
+.brand-icon-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.brand-icon-layer.is-shadow {
+  mix-blend-mode: multiply;
+  opacity: 1;
+}
+
+.brand-icon-layer.is-highlight {
+  mix-blend-mode: screen;
+  opacity: 0.92;
+  transition: opacity 0.35s ease;
+}
+
+html.is-dark-page .brand-icon-layer.is-highlight {
+  opacity: 0.78;
+}
+
+.brand-icon-layer.is-ball {
+  opacity: 1;
 }
 
 .brand-name {
