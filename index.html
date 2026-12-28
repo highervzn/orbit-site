@@ -6,20 +6,53 @@
   <title>Orbit: Analog Weather</title>
   <meta name="description" content="An analog weather instrument built around cycles. Read temperature, daylight, moon phase, wind, and rain around a single 24-hour solar dial.">
   <meta name="theme-color" content="#F0F0F2">
-  <link rel="icon" href="assets/favicon.png?v=7" type="image/png">
-  <link rel="apple-touch-icon" href="assets/app_icon_light.png?v=7">
+  <link rel="icon" href="assets/favicon.png?v=10" type="image/png">
+  <link rel="apple-touch-icon" href="assets/app_icon_light.png?v=10">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=DM+Sans:wght@700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
   <header class="site-header" id="site-header">
     <a class="brand-mark" href="#top" aria-label="Orbit home">
       <span class="brand-icon" aria-hidden="true">
-        <img class="brand-icon-layer is-shadow" src="assets/brand_carved_shadow.png?v=9" width="34" height="34" alt="">
-        <img class="brand-icon-layer is-highlight" src="assets/brand_carved_highlight.png?v=9" width="34" height="34" alt="">
-        <img class="brand-icon-layer is-ball" src="assets/brand_carved_ball.png?v=10" width="34" height="34" alt="">
+        <svg class="brand-orbit-svg" viewBox="112 112 800 800" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="orbitRingRim" x1="210" y1="180" x2="814" y2="844" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+              <stop offset="42%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+              <stop offset="72%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.52"/>
+            </linearGradient>
+            <linearGradient id="orbitDotFill" x1="724.82" y1="228.54" x2="724.82" y2="398.54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FBB63B"/>
+              <stop offset="100%" stop-color="#F59B1A"/>
+            </linearGradient>
+            <linearGradient id="orbitDotRim" x1="665" y1="252" x2="785" y2="375" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+              <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+            </linearGradient>
+            <filter id="orbitRingShadow" x="80" y="96" width="864" height="864" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+              <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.16"/>
+            </filter>
+            <filter id="orbitDotShadow" x="580" y="176" width="290" height="296" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+              <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#F9A826" flood-opacity="0.36"/>
+            </filter>
+          </defs>
+          <!-- Frosted Liquid Glass O Ring (blends seamlessly into page background) -->
+          <g filter="url(#orbitRingShadow)">
+            <path class="brand-ring-body" fill-rule="evenodd" d="M 512 136 A 376 376 0 1 0 512 888 A 376 376 0 1 0 512 136 Z M 512 306 A 206 206 0 1 1 512 718 A 206 206 0 1 1 512 306 Z"/>
+            <circle class="brand-ring-rim" cx="512" cy="512" r="371" stroke="url(#orbitRingRim)" stroke-width="10"/>
+            <circle class="brand-ring-rim" cx="512" cy="512" r="211" stroke="url(#orbitRingRim)" stroke-width="10"/>
+          </g>
+          <!-- Exact-fit Orbit Amber Sun Dot -->
+          <g filter="url(#orbitDotShadow)">
+            <circle cx="724.82" cy="313.54" r="85" fill="url(#orbitDotFill)"/>
+            <circle cx="724.82" cy="313.54" r="80.5" stroke="url(#orbitDotRim)" stroke-width="9"/>
+          </g>
+        </svg>
       </span>
       <span class="brand-name">ORBIT</span>
     </a>

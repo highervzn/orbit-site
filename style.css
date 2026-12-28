@@ -128,33 +128,30 @@ body {
   height: 34px;
 }
 
-.brand-icon-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.brand-orbit-svg {
+  width: 34px;
+  height: 34px;
   display: block;
+  overflow: visible;
   pointer-events: none;
 }
 
-.brand-icon-layer.is-shadow {
-  mix-blend-mode: multiply;
-  opacity: 1;
+.brand-ring-body {
+  fill: rgba(164, 170, 184, 0.42);
+  transition: fill 0.45s ease;
 }
 
-.brand-icon-layer.is-highlight {
-  mix-blend-mode: screen;
-  opacity: 0.92;
-  transition: opacity 0.35s ease;
+.brand-ring-rim {
+  opacity: 0.95;
+  transition: opacity 0.45s ease;
 }
 
-html.is-dark-page .brand-icon-layer.is-highlight {
-  opacity: 0.78;
+html.is-dark-page .brand-ring-body {
+  fill: rgba(112, 118, 134, 0.34);
 }
 
-.brand-icon-layer.is-ball {
-  opacity: 1;
+html.is-dark-page .brand-ring-rim {
+  opacity: 0.48;
 }
 
 .brand-name {
