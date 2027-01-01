@@ -1769,8 +1769,8 @@
       root.setProperty(
         "--phone-box-shadow",
         isDark
-          ? "0 0 0 1px rgba(255, 255, 255, 0.12), 0 28px 48px rgba(0, 0, 0, 0.55)"
-          : "0 22px 44px rgba(0, 0, 0, 0.16), 0 6px 14px rgba(0, 0, 0, 0.08)"
+          ? "0 28px 54px -4px rgba(0, 0, 0, 0.55)"
+          : "0 22px 44px -4px rgba(0, 0, 0, 0.16), 0 6px 14px -2px rgba(0, 0, 0, 0.08)"
       );
 
       document.documentElement.classList.toggle("is-dark-page", isDark);

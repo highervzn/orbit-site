@@ -50,7 +50,7 @@
   --app-shadow: 0 1px 0.5px rgba(255, 255, 255, 0.9);
   --amber: #F9A826;
 
-  --phone-box-shadow: 0 22px 44px rgba(0, 0, 0, 0.16), 0 6px 14px rgba(0, 0, 0, 0.08);
+  --phone-box-shadow: 0 22px 44px -4px rgba(0, 0, 0, 0.16), 0 6px 14px -2px rgba(0, 0, 0, 0.08);
 }
 
 *,
@@ -289,11 +289,24 @@ html.is-dark-page .brand-ring-rim {
   position: relative;
   height: min(74vh, 660px, 56vw);
   aspect-ratio: 500 / 1024;
-  border-radius: 15.2% / 7.4%;
-  box-shadow: var(--phone-box-shadow);
   isolation: isolate;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Grounded chassis shadow strictly tucked inside iphone-frame.png's opaque bezel bounds (0px outer halo) */
+.iphone-shell::before {
+  content: "";
+  position: absolute;
+  left: 2.8%;
+  right: 2.8%;
+  top: 1.4%;
+  bottom: 1.4%;
+  border-radius: 15% / 7.3%;
+  background-color: #0B0B0D;
+  box-shadow: var(--phone-box-shadow);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .iphone-screen {
