@@ -50,7 +50,7 @@
   --app-shadow: 0 1px 0.5px rgba(255, 255, 255, 0.9);
   --amber: #F9A826;
 
-  --phone-drop-shadow: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.16)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.08));
+  --phone-box-shadow: 0 22px 44px rgba(0, 0, 0, 0.16), 0 6px 14px rgba(0, 0, 0, 0.08);
 }
 
 *,
@@ -289,7 +289,9 @@ html.is-dark-page .brand-ring-rim {
   position: relative;
   height: min(74vh, 660px, 56vw);
   aspect-ratio: 500 / 1024;
-  filter: var(--phone-drop-shadow);
+  border-radius: 15.2% / 7.4%;
+  box-shadow: var(--phone-box-shadow);
+  isolation: isolate;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -304,16 +306,20 @@ html.is-dark-page .brand-ring-rim {
   overflow: hidden;
   background-color: var(--app-bg);
   color: var(--app-ink);
+  z-index: 1;
 }
 
 .iphone-bezel {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   pointer-events: none;
   z-index: 25;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 /* Logical 390 x 847 Orbit iPhone App Surface */

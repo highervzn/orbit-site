@@ -1725,44 +1725,62 @@
     if (state.prefersReducedMotion) requestRender();
   }
 
+  let lastRenderedBgHex = null;
+  let lastRenderedIsDark = null;
+
   function updatePageColors(rgb) {
     const lum = relativeLuminance(rgb);
     const isDark = lum <= 0.45;
     const bgHex = rgbStr(rgb);
+    const appInk = isDark ? "#FFFFFF" : "#1C1C1E";
+
+    if (bgHex === lastRenderedBgHex && isDark === lastRenderedIsDark) {
+      return { isDark, appInk };
+    }
+    lastRenderedBgHex = bgHex;
+    const darkChanged = isDark !== lastRenderedIsDark;
+    lastRenderedIsDark = isDark;
+
     const appHex = isDark ? "#0E0E10" : "#F0F0F2";
     const textHex = isDark ? "#F0F0F2" : "#1C1C1E";
 
     const root = document.documentElement.style;
     root.setProperty("--page-bg", bgHex);
-    root.setProperty("--page-ink", textHex);
-    root.setProperty("--page-muted", isDark ? "rgba(240, 240, 242, 0.72)" : "rgba(28, 28, 30, 0.64)");
-    root.setProperty("--page-faint", isDark ? "rgba(240, 240, 242, 0.44)" : "rgba(28, 28, 30, 0.38)");
-
-    root.setProperty("--pill-bg", isDark ? "rgba(38, 38, 40, 0.72)" : "rgba(255, 255, 255, 0.72)");
-    root.setProperty("--pill-border", isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(28, 28, 30, 0.08)");
-    root.setProperty("--pill-hover", isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(28, 28, 30, 0.06)");
-    root.setProperty("--pill-active-bg", isDark ? "#F0F0F2" : "#1C1C1E");
-    root.setProperty("--pill-active-ink", isDark ? "#1C1C1E" : "#F0F0F2");
-
-    root.setProperty("--cta-bg", isDark ? "#F0F0F2" : "#1C1C1E");
-    root.setProperty("--cta-ink", isDark ? "#1C1C1E" : "#F0F0F2");
-
     root.setProperty("--app-bg", bgHex);
-    root.setProperty("--app-ink", isDark ? "#FFFFFF" : "#1C1C1E");
-    root.setProperty(
-      "--phone-drop-shadow",
-      isDark
-        ? "drop-shadow(0 0 1px rgba(255, 255, 255, 0.18)) drop-shadow(0 28px 48px rgba(0, 0, 0, 0.55))"
-        : "drop-shadow(0 22px 44px rgba(0, 0, 0, 0.16)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.08))"
-    );
+    // Directly sync screen backgrounds so iOS WebKit never leaves transformed GPU tiles stale
+    dom.iphoneScreen.style.backgroundColor = bgHex;
+    dom.orbitApp.style.backgroundColor = bgHex;
 
-    document.documentElement.classList.toggle("is-dark-page", isDark);
-    dom.orbitApp.classList.toggle("is-dark", isDark);
-    renderNoiseOverlay(isDark);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", isDark ? "#0E0E10" : appHex);
+    if (darkChanged) {
+      root.setProperty("--page-ink", textHex);
+      root.setProperty("--page-muted", isDark ? "rgba(240, 240, 242, 0.72)" : "rgba(28, 28, 30, 0.64)");
+      root.setProperty("--page-faint", isDark ? "rgba(240, 240, 242, 0.44)" : "rgba(28, 28, 30, 0.38)");
 
-    return { isDark, appInk: isDark ? "#FFFFFF" : "#1C1C1E" };
+      root.setProperty("--pill-bg", isDark ? "rgba(38, 38, 40, 0.72)" : "rgba(255, 255, 255, 0.72)");
+      root.setProperty("--pill-border", isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(28, 28, 30, 0.08)");
+      root.setProperty("--pill-hover", isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(28, 28, 30, 0.06)");
+      root.setProperty("--pill-active-bg", isDark ? "#F0F0F2" : "#1C1C1E");
+      root.setProperty("--pill-active-ink", isDark ? "#1C1C1E" : "#F0F0F2");
+
+      root.setProperty("--cta-bg", isDark ? "#F0F0F2" : "#1C1C1E");
+      root.setProperty("--cta-ink", isDark ? "#1C1C1E" : "#F0F0F2");
+
+      root.setProperty("--app-ink", appInk);
+      root.setProperty(
+        "--phone-box-shadow",
+        isDark
+          ? "0 0 0 1px rgba(255, 255, 255, 0.12), 0 28px 48px rgba(0, 0, 0, 0.55)"
+          : "0 22px 44px rgba(0, 0, 0, 0.16), 0 6px 14px rgba(0, 0, 0, 0.08)"
+      );
+
+      document.documentElement.classList.toggle("is-dark-page", isDark);
+      dom.orbitApp.classList.toggle("is-dark", isDark);
+      renderNoiseOverlay(isDark);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", isDark ? "#0E0E10" : appHex);
+    }
+
+    return { isDark, appInk };
   }
 
   function getBeatContentRect(beat) {
@@ -2263,6 +2281,20 @@
         state.rafId = requestAnimationFrame(frame);
       }
       return;
+    }
+
+    if (!state.prefersReducedMotion &&
+        !state.isDraggingDial &&
+        !state.isDraggingDome &&
+        !state.isDraggingTicker &&
+        !state.isProgrammaticScroll) {
+      // Poll scroll position every rAF so iOS momentum/touch scrolling drives the lens smoothly at 60fps
+      const p = readScrollProgress();
+      if (state.activePage === 0) {
+        state.targetHoursOffset = p * 23;
+      } else {
+        state.targetDayIndex = p * Math.max(1, (weather.daily.length || 5) - 1);
+      }
     }
 
     let activeContinuousHour;
